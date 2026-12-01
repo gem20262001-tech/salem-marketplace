@@ -29,8 +29,8 @@ No real stores, inventory, payments, delivery partnership, or customer accounts 
 
 The founder control center is served by the same Next.js application on a separate hostname:
 
-- Marketplace: `https://salem.kz`
-- Admin: `https://admin.salem.kz` (requires DNS and hosting configuration)
+- Planned marketplace domain: `https://salem.kz` (not configured yet)
+- Planned admin domain: `https://admin.salem.kz` (requires domain ownership, DNS, and hosting configuration)
 
 Both applications use the same Supabase project. Admin routes are protected by server-side Supabase authentication, a `profiles.role = 'admin'` check, and database RLS policies. The admin UI is not a substitute for those server/database checks.
 

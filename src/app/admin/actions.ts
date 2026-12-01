@@ -46,3 +46,26 @@ export async function signOutAdmin() {
   await supabase.auth.signOut();
   redirect("/admin/login");
 }
+
+export async function sendSupportReply(formData: FormData) {
+  const { supabase, user } = await requireSalemAdmin();
+  const conversationId=String(formData.get("conversation_id") ?? "");
+  const body=String(formData.get("body") ?? "").trim();
+  if (!conversationId || body.length < 1 || body.length > 5000) throw new Error("Хабарлама 1–5000 таңба болуы керек.");
+  const { error }=await supabase.from("support_messages").insert({
+    conversation_id:conversationId,
+    sender_id:user.id,
+    body
+  });
+  if(error) throw new Error(error.message);
+  await supabase.from("support_conversations").update({status:"waiting",updated_at:new Date().toISOString()}).eq("id",conversationId);
+  await supabase.from("admin_audit_logs").insert({
+    actor_id:user.id,
+    action:"support_reply_sent",
+    entity_type:"support_conversations",
+    entity_id:conversationId,
+    details:{message_length:body.length}
+  });
+  revalidatePath(`/admin/support/${conversationId}`);
+  revalidatePath("/admin/support");
+}

@@ -21,7 +21,8 @@ export async function updateAdminRecord(formData: FormData) {
   const table=section==="support" ? "support_conversations" : section==="subscriptions" ? "store_subscriptions" : section==="delivery" ? "delivery_shipments" : section;
   if (!id || !allowed[table] || !allowed[table].includes(status)) throw new Error("Бұл әкімшілік өзгеріске рұқсат жоқ.");
 
-  const { data, error }=await supabase.from(table).update({status,updated_at:new Date().toISOString()}).eq("id",id).select("id").single();
+  const changes = table === "store_subscriptions" ? { status } : { status, updated_at: new Date().toISOString() };
+  const { data, error }=await supabase.from(table).update(changes).eq("id",id).select("id").single();
   if(error || !data) throw new Error(error?.message ?? "Жазба жаңартылмады.");
 
   await supabase.from("admin_audit_logs").insert({

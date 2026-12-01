@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Activity, ArrowUpRight, Boxes, Building2, CreditCard, Headset, Package, Settings2, ShieldCheck, Truck, Users, Wallet } from "lucide-react";
 import { requireSalemAdmin } from "@/lib/salem-admin";
+import { signOutAdmin } from "./actions";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +47,7 @@ export default async function AdminDashboard() {
       <div className="admin-sidebar-bottom"><span className="admin-secure-dot"/> Қауіпсіз қосылым <small>Founder workspace</small></div>
     </aside>
     <main className="admin-main">
-      <header className="admin-topbar"><div><span className="admin-eyebrow">SALEM / CONTROL CENTER</span><h1>Басқару панелі</h1></div><div className="admin-user"><span className="admin-avatar">{(profile.full_name || user.email || "A").slice(0,1).toUpperCase()}</span><span><b>{profile.full_name || "Founder"}</b><small>{user.email}</small></span></div></header>
+      <header className="admin-topbar"><div><span className="admin-eyebrow">SALEM / CONTROL CENTER</span><h1>Басқару панелі</h1></div><div className="admin-user"><span className="admin-avatar">{(profile.full_name || user.email || "A").slice(0,1).toUpperCase()}</span><span><b>{profile.full_name || "Founder"}</b><small>{user.email}</small></span><form action={signOutAdmin}><button className="admin-signout">Шығу</button></form></div></header>
       <section className="admin-welcome"><div><span>FOUNDER OVERVIEW</span><h2>Қош келдің, {profile.full_name || "Founder"}.</h2><p>SALEM marketplace операцияларының нақты жағдайы.</p></div><div className="admin-date-pill"><span className="admin-secure-dot"/> LIVE DATABASE</div></section>
       <section className="admin-stat-grid">{cards.map(c=><article className="admin-stat-card" key={c.label}><div className="admin-stat-top"><span>{c.label}</span><c.icon size={18}/></div><strong>{c.value === null ? "—" : c.value.toLocaleString("en-US")}</strong><small>{c.sub}</small></article>)}</section>
       <section className="admin-insight-grid">

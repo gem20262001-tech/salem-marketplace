@@ -1,13 +1,12 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { LockKeyhole, ShieldCheck } from "lucide-react";
 
 export default function AdminLoginPage() {
   const router = useRouter();
-  const params = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -41,7 +40,6 @@ export default function AdminLoginPage() {
       <p className="admin-eyebrow">FOUNDER ACCESS</p>
       <h1>Қош келдің.</h1>
       <p className="admin-login-copy">SALEM жүйесін басқару үшін әкімші аккаунтыңмен кір.</p>
-      {params.get("denied") && <div className="admin-error">Бұл аккаунтта әкімші рұқсаты жоқ.</div>}
       {error && <div className="admin-error">{error}</div>}
       <form onSubmit={submit} className="admin-login-form">
         <label>Email<input type="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="admin@example.com"/></label>

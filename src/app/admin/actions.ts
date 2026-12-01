@@ -7,7 +7,7 @@ import { requireSalemAdmin } from "@/lib/salem-admin";
 const allowed: Record<string,string[]> = {
   stores:["pending","approved","rejected","suspended"],
   products:["draft","active","archived"],
-  orders:["pending_payment","paid","processing","shipped","delivered","cancelled","refunded"],
+  orders:["processing","shipped","delivered","cancelled"],
   support_conversations:["open","waiting","resolved","closed"],
   store_subscriptions:["trialing","active","past_due","cancelled","expired"],
   delivery_shipments:["pending","quoted","booked","picked_up","in_transit","delivered","failed","cancelled"]
@@ -21,6 +21,11 @@ export async function updateAdminRecord(formData: FormData) {
   const table=section==="support" ? "support_conversations" : section==="subscriptions" ? "store_subscriptions" : section==="delivery" ? "delivery_shipments" : section;
   if (!id || !allowed[table] || !allowed[table].includes(status)) throw new Error("Бұл әкімшілік өзгеріске рұқсат жоқ.");
 
+  if (table === "orders") {
+    const { data: current } = await supabase.from("orders").select("status").eq("id", id).single();
+    const transitions: Record<string,string[]> = { pending_payment:["cancelled"], paid:["processing","cancelled"], processing:["shipped","cancelled"], shipped:["delivered"], delivered:[], cancelled:[], refunded:[] };
+    if (!current || !(transitions[String(current.status)] ?? []).includes(status)) throw new Error("Тапсырыс мәртебесін бұл кезеңге өзгертуге болмайды.");
+  }
   const changes = table === "store_subscriptions" ? { status } : { status, updated_at: new Date().toISOString() };
   const { data, error }=await supabase.from(table).update(changes).eq("id",id).select("id").single();
   if(error || !data) throw new Error(error?.message ?? "Жазба жаңартылмады.");

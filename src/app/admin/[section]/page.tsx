@@ -32,7 +32,8 @@ export default async function AdminSectionPage({params}:{params:Promise<{section
   const view=views[section];
   if(!view) notFound();
   const {supabase}=await requireSalemAdmin();
-  let request=supabase.from(view.table).select("*").order("created_at",{ascending:false}).limit(100);
+  const orderColumn = section === "settings" ? "updated_at" : "created_at";
+  let request=supabase.from(view.table).select("*").order(orderColumn,{ascending:false}).limit(100);
   if(section==="customers") request=request.eq("role","customer");
   if(section==="staff") request=request.in("role",["admin","operator","seller"]);
   const {data,error}=await request;

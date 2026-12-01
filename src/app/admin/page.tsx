@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 const modules = [
   { href:"/admin/stores", label:"Дүкендер", en:"PARTNER STORES", icon:Building2 },
   { href:"/admin/products", label:"Өнімдер", en:"PRODUCT CATALOG", icon:Package },
+  { href:"/admin/categories", label:"Санаттар", en:"MARKETPLACE CATEGORIES", icon:Boxes },
   { href:"/admin/orders", label:"Тапсырыстар", en:"ORDER MANAGEMENT", icon:Boxes },
   { href:"/admin/customers", label:"Клиенттер", en:"CUSTOMER ACCOUNTS", icon:Users },
   { href:"/admin/payments", label:"Төлемдер", en:"PAYMENT RECORDS", icon:Wallet },
@@ -26,8 +27,8 @@ async function count(supabase: Awaited<ReturnType<typeof requireSalemAdmin>>["su
 
 export default async function AdminDashboard() {
   const { supabase, profile, user } = await requireSalemAdmin();
-  const [stores, products, orders, customers, pendingStores, paidOrders, support] = await Promise.all([
-    count(supabase,"stores"), count(supabase,"products"), count(supabase,"orders"), count(supabase,"profiles"),
+  const [stores, products, orders, customersResult, pendingStores, paidOrders, support] = await Promise.all([
+    count(supabase,"stores"), count(supabase,"products"), count(supabase,"orders"), supabase.from("profiles").select("*",{count:"exact",head:true}).eq("role","customer"),
     supabase.from("stores").select("*",{count:"exact",head:true}).eq("status","pending"),
     supabase.from("orders").select("*",{count:"exact",head:true}).eq("status","paid"),
     supabase.from("support_conversations").select("*",{count:"exact",head:true}).in("status",["open","waiting"])
@@ -36,7 +37,7 @@ export default async function AdminDashboard() {
     {label:"Дүкендер",value:stores,icon:Building2,sub:"Барлық серіктестер"},
     {label:"Өнімдер",value:products,icon:Package,sub:"Каталогтағы жазбалар"},
     {label:"Тапсырыстар",value:orders,icon:Boxes,sub:"Барлық тапсырыс"},
-    {label:"Клиенттер",value:customers,icon:Users,sub:"Тіркелген аккаунттар"}
+    {label:"Клиенттер",value:customersResult.count ?? 0,icon:Users,sub:"Тіркелген клиент аккаунттары"}
   ];
   return <div className="admin-app">
     <aside className="admin-sidebar">
@@ -58,7 +59,7 @@ export default async function AdminDashboard() {
         </article>
         <article className="admin-panel admin-platform-panel"><span className="admin-eyebrow">PLATFORM STATUS</span><h3>Жүйе жағдайы</h3><div className="admin-status-line"><span className="admin-status-check"/> Supabase дерекқоры <b>Қосылған</b></div><div className="admin-status-line"><span className="admin-status-check"/> Әкімші сессиясы <b>Қорғалған</b></div><div className="admin-status-line"><span className="admin-status-warn"/> Төлем шлюзі <b>Қосылмаған</b></div><div className="admin-status-line"><span className="admin-status-warn"/> Жеткізу API <b>Қосылмаған</b></div><p>Төлем және жеткізу провайдерлері расталмайынша нақты операция орындалмайды.</p></article>
       </section>
-      <section className="admin-module-section"><div className="admin-section-title"><div><span className="admin-eyebrow">WORKSPACES</span><h3>Барлық бөлімдер</h3></div><span>11 MODULES</span></div><div className="admin-module-grid">{modules.map(m=><Link key={m.href} href={m.href} className="admin-module-card"><span><m.icon size={19}/></span><b>{m.label}</b><small>{m.en}</small><ArrowUpRight size={15}/></Link>)}</div></section>
+      <section className="admin-module-section"><div className="admin-section-title"><div><span className="admin-eyebrow">WORKSPACES</span><h3>Барлық бөлімдер</h3></div><span>12 MODULES</span></div><div className="admin-module-grid">{modules.map(m=><Link key={m.href} href={m.href} className="admin-module-card"><span><m.icon size={19}/></span><b>{m.label}</b><small>{m.en}</small><ArrowUpRight size={15}/></Link>)}</div></section>
       <footer className="admin-footer">SALEM ADMIN · PRIVATE FOUNDER WORKSPACE <span>Version 0.2 · Live data only</span></footer>
     </main>
   </div>;
